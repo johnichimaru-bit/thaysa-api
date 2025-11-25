@@ -11,15 +11,17 @@ export default async function handler(req, res) {
     origin.startsWith("http://127.0.0.1");
 
   const allowedProdOrigins = [
-    // Painel e site da Thaysa
     "https://thaysaagendamentos.web.app",
     "https://thaysaagendamentos.firebaseapp.com",
+
     "https://thaysalash.site",
+    "https://www.thaysalash.site",
   ];
 
   if (isLocalhost || allowedProdOrigins.includes(origin)) {
     res.setHeader("Access-Control-Allow-Origin", origin);
   } else if (allowedProdOrigins.length > 0) {
+    // fallback: se vier de um domínio não previsto, libera só o primeiro permitido
     res.setHeader("Access-Control-Allow-Origin", allowedProdOrigins[0]);
   } else {
     res.setHeader("Access-Control-Allow-Origin", "*");
@@ -28,6 +30,7 @@ export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
 
+  // Preflight
   if (req.method === "OPTIONS") {
     return res.status(200).end();
   }
@@ -137,7 +140,8 @@ export default async function handler(req, res) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: "Thaysa Lash <agendamentos@resend.dev>",
+        // remetente sem precisar configurar domínio
+        from: "Thaysa Lash <onboarding@resend.dev>",
         to: ["nathalie.bolos112@gmail.com"],
         subject: "Novo agendamento - Thaysa Lash",
         html,
